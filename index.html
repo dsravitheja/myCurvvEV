@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Curvv.ev Daily Driver</title>
+
+  <!-- iOS PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Curvv.ev" />
+  <meta name="theme-color" content="#0B0F14" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-dot" id="offline-dot" title="Offline Ready"></div>
+        <div>
+          <h1 class="brand-title">CURVV.EV</h1>
+          <p class="brand-sub">Empowered X 55 • 55 kWh LFP</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-open-sync" aria-label="Sync & Backup" title="Sync & Backup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span class="badge-dot hidden" id="header-unsynced-dot"></span>
+        </button>
+        <button class="icon-btn" id="btn-open-settings" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content">
+      <!-- TAB 1: COCKPIT -->
+      <section class="tab-panel active" id="tab-cockpit">
+        <!-- 4:1 Warranty Counter Card -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">HV BATTERY WARRANTY</span>
+              <h2 class="card-title">4:1 DC / Partial Counter</h2>
+            </div>
+            <span class="status-pill ok" id="warranty-status-pill">OK</span>
+          </div>
+          <div class="counter-hero">
+            <span class="hero-num tabular" id="warranty-count">0</span>
+            <span class="hero-denom">/ 4</span>
+          </div>
+          <div class="segment-bar" id="warranty-segments" aria-label="4:1 cycle progress">
+            <div class="segment"></div>
+            <div class="segment"></div>
+            <div class="segment"></div>
+            <div class="segment"></div>
+          </div>
+          <p class="card-meta" id="warranty-meta">Last 100% AC reset: —</p>
+        </article>
+
+        <!-- TGSPDCL 200-Unit Cliff Meter -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">TGSPDCL BILLING CYCLE</span>
+              <h2 class="card-title">200-Unit Cliff Meter</h2>
+            </div>
+            <span class="status-pill ok" id="cliff-status-pill">LT-I(B)(i)</span>
+          </div>
+          <div class="cliff-numbers">
+            <div class="tabular"><strong id="cliff-total">90</strong> <span class="muted">/ 200 units</span></div>
+            <div class="tabular muted" id="cliff-headroom">110u headroom</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill-base" id="cliff-bar-base" style="width: 45%"></div>
+            <div class="progress-fill-ev" id="cliff-bar-ev" style="width: 0%"></div>
+            <div class="progress-marker" style="left: 90%" title="180u Warning"></div>
+          </div>
+          <div class="cliff-legend">
+            <span><i class="dot dot-slate"></i>Base: <b class="tabular" id="cliff-base-val">90</b>u</span>
+            <span><i class="dot dot-cyan"></i>Home EV: <b class="tabular" id="cliff-ev-val">0.0</b>u</span>
+            <span class="muted" id="cliff-cycle-label">Cycle: Dec</span>
+          </div>
+          <p class="cliff-alert hidden" id="cliff-alert"></p>
+        </article>
+
+        <!-- 2x2 Efficiency & Cost Snapshot -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Latest Efficiency</span>
+            <div class="kpi-value tabular" id="kpi-whkm">—</div>
+            <div class="kpi-sub tabular" id="kpi-km-soc">— km / 1% SoC</div>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Blended Tariff</span>
+            <div class="kpi-value tabular" id="kpi-tariff">—</div>
+            <div class="kpi-sub" id="kpi-sessions">0 sessions</div>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Running Cost</span>
+            <div class="kpi-value tabular" id="kpi-cost-km">—</div>
+            <div class="kpi-sub tabular" id="kpi-odo-span">Latest ODO: —</div>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Total Energy & Spend</span>
+            <div class="kpi-value tabular" id="kpi-total-kwh">—</div>
+            <div class="kpi-sub tabular" id="kpi-total-spend">₹0 total</div>
+          </article>
+        </div>
+
+        <!-- Last Session Summary Strip -->
+        <article class="card compact-card" id="last-session-card">
+          <div class="card-header">
+            <span class="card-eyebrow">LATEST CHARGE</span>
+            <button class="text-btn" id="btn-view-all-logs">View all →</button>
+          </div>
+          <div id="last-session-body"></div>
+        </article>
+      </section>
+
+      <!-- TAB 2: TOOLS -->
+      <section class="tab-panel" id="tab-tools">
+        <!-- Tool 1: Plug-in Time & Target Calculator -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">CHARGE PLANNER</span>
+              <h2 class="card-title">Plug-in Time & Target</h2>
+            </div>
+          </div>
+
+          <div class="pill-group" id="calc-charger-pills">
+            <button class="pill active" data-charger="home_3kw">Home 3.3 kW</button>
+            <button class="pill" data-charger="office_7kw">Office 7.2 kW</button>
+            <button class="pill" data-charger="dc_30kw">30 kW DC</button>
+            <button class="pill" data-charger="dc_60kw">60+ kW DC</button>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Current SoC</span>
+              <strong class="tabular cyan" id="calc-start-val">35%</strong>
+            </div>
+            <input type="range" id="calc-start-soc" min="5" max="95" value="35" step="1" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Target SoC</span>
+              <div class="quick-target-wrap">
+                <button class="mini-pill" data-target="80">80%</button>
+                <button class="mini-pill" data-target="100">100%</button>
+                <strong class="tabular emerald" id="calc-target-val">100%</strong>
+              </div>
+            </div>
+            <input type="range" id="calc-target-soc" min="10" max="100" value="100" step="1" />
+          </div>
+
+          <div class="tool-results-grid">
+            <div class="result-box">
+              <span class="result-label">Est. Duration</span>
+              <strong class="result-val tabular" id="calc-duration">—</strong>
+              <span class="result-note" id="calc-balance-note"></span>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Ready By</span>
+              <strong class="result-val tabular cyan" id="calc-finish-time">—</strong>
+              <span class="result-note" id="calc-finish-day">Today</span>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Est. Wall Units</span>
+              <strong class="result-val tabular" id="calc-wall-kwh">—</strong>
+              <span class="result-note" id="calc-batt-kwh"></span>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Est. Cost</span>
+              <strong class="result-val tabular emerald" id="calc-est-cost">—</strong>
+              <span class="result-note" id="calc-rate-note"></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Tool 2: Real-World Range & Limp-Mode Estimator -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">55 KWH PACK • REAL-WORLD</span>
+              <h2 class="card-title">Range & Limp-Mode Estimator</h2>
+            </div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <span>Current SoC</span>
+              <strong class="tabular cyan" id="range-soc-val">75%</strong>
+            </div>
+            <input type="range" id="range-soc" min="5" max="100" value="75" step="1" />
+          </div>
+
+          <div class="pill-group three-col" id="range-profile-pills">
+            <button class="pill" data-profile="eco">Eco<small>135 Wh/km</small></button>
+            <button class="pill active" data-profile="logged">Logged Avg<small id="logged-avg-wh">155 Wh/km</small></button>
+            <button class="pill" data-profile="highway">Highway<small>170 Wh/km</small></button>
+          </div>
+
+          <div class="threshold-list">
+            <div class="threshold-row">
+              <div>
+                <div class="threshold-title">To 25% SoC <span class="tag tag-cyan">Sport Lockout</span></div>
+                <div class="threshold-desc">Auto-shifts from Sport to Drive mode</div>
+              </div>
+              <div class="threshold-km tabular" id="range-to-25">— km</div>
+            </div>
+            <div class="threshold-row">
+              <div>
+                <div class="threshold-title">To 20% SoC <span class="tag tag-emerald">Safe Buffer</span></div>
+                <div class="threshold-desc">Recommended plug-in threshold</div>
+              </div>
+              <div class="threshold-km tabular" id="range-to-20">— km</div>
+            </div>
+            <div class="threshold-row">
+              <div>
+                <div class="threshold-title">To 10% SoC <span class="tag tag-amber">Limp Home</span></div>
+                <div class="threshold-desc">50 km/h cap, reduced accel, no cabin AC</div>
+              </div>
+              <div class="threshold-km tabular amber" id="range-to-10">— km</div>
+            </div>
+            <div class="threshold-row muted-row">
+              <div>
+                <div class="threshold-title">Theoretical to 0%</div>
+                <div class="threshold-desc">Below 5% SoC bar blinks — do not drive</div>
+              </div>
+              <div class="threshold-km tabular muted" id="range-to-0">— km</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 3: LOGS -->
+      <section class="tab-panel" id="tab-logs">
+        <div class="sync-banner">
+          <div>
+            <strong id="logs-sync-title">All sessions synced</strong>
+            <p class="muted" id="logs-sync-sub">Tap to copy Markdown for your Gemini Notebook</p>
+          </div>
+          <button class="btn-primary btn-sm" id="btn-quick-copy-md">Copy MD</button>
+        </div>
+
+        <div class="logs-list" id="logs-list"></div>
+      </section>
+
+      <!-- TAB 4: MANUAL -->
+      <section class="tab-panel" id="tab-manual">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="search" id="manual-search" placeholder="Search manual (e.g. EPB, bonnet, V2L, limp)..." />
+        </div>
+        <div class="accordion-list" id="manual-list"></div>
+      </section>
+    </main>
+
+    <!-- Floating + Log Button -->
+    <button class="fab" id="btn-open-logger" aria-label="Log Charge Session">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      <span>Log</span>
+    </button>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="tab-bar" aria-label="Main navigation">
+      <button class="tab-btn active" data-tab="cockpit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="2"/>
+        </svg>
+        <span>Cockpit</span>
+      </button>
+      <button class="tab-btn" data-tab="tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>Tools</span>
+      </button>
+      <button class="tab-btn" data-tab="logs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>
+        </svg>
+        <span>Logs</span>
+      </button>
+      <button class="tab-btn" data-tab="manual">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>Manual</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Quick Charge Logger -->
+  <div class="modal-backdrop hidden" id="modal-logger" role="dialog" aria-modal="true" aria-labelledby="logger-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="logger-title">Log Charge Session</h2>
+        <button class="close-btn" data-close="modal-logger" aria-label="Close">✕</button>
+      </div>
+      <form id="charge-form" class="modal-body">
+        <input type="hidden" id="form-id" />
+
+        <label class="field-label">Charger Type</label>
+        <div class="pill-group three-col" id="form-charger-pills">
+          <button type="button" class="pill active" data-type="home_3kw">Home 3.3 kW</button>
+          <button type="button" class="pill" data-type="office_7kw">Office 7.2 kW</button>
+          <button type="button" class="pill" data-type="dc_fast">Public DC</button>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="form-date">Date</label>
+            <input type="date" id="form-date" required />
+          </div>
+          <div class="field">
+            <label for="form-odo">Odometer (km)</label>
+            <input type="number" id="form-odo" inputmode="decimal" step="0.1" placeholder="e.g. 520.0" required />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="form-start-soc">Start SoC (%)</label>
+            <input type="number" id="form-start-soc" inputmode="numeric" min="0" max="99" placeholder="e.g. 28" required />
+          </div>
+          <div class="field">
+            <label for="form-end-soc">End SoC (%)</label>
+            <input type="number" id="form-end-soc" inputmode="numeric" min="1" max="100" value="100" required />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <div class="label-with-tag">
+              <label for="form-kwh">Energy (kWh)</label>
+              <button type="button" class="tag-btn" id="form-kwh-est-badge">Auto Est.</button>
+            </div>
+            <input type="number" id="form-kwh" inputmode="decimal" step="0.01" placeholder="Auto" required />
+          </div>
+          <div class="field">
+            <label for="form-cost">Total Cost (₹)</label>
+            <input type="number" id="form-cost" inputmode="decimal" step="1" placeholder="0" required />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="form-duration">Duration (mins)</label>
+            <input type="number" id="form-duration" inputmode="numeric" min="1" placeholder="Auto" />
+          </div>
+          <div class="field">
+            <label for="form-trip-wh">Trip A Wh/km (opt.)</label>
+            <input type="number" id="form-trip-wh" inputmode="decimal" step="0.1" placeholder="e.g. 152" />
+          </div>
+        </div>
+
+        <details class="optional-details">
+          <summary>Operator / Location & Notes (optional)</summary>
+          <div class="field" style="margin-top:10px">
+            <label for="form-label">Charger / Operator Label</label>
+            <input type="text" id="form-label" placeholder="e.g. Home 3.3 kW AC / Statiq 60 kW" />
+          </div>
+          <div class="field" style="margin-top:10px">
+            <label for="form-notes">Notes</label>
+            <input type="text" id="form-notes" placeholder="e.g. Overnight calibration charge" />
+          </div>
+        </details>
+
+        <div class="rule-preview" id="form-rule-preview">
+          100% AC charge — resets 4:1 counter to 0 / 4
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-danger hidden" id="btn-delete-session">Delete</button>
+          <button type="submit" class="btn-primary flex-1">Save Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Sync & Backup -->
+  <div class="modal-backdrop hidden" id="modal-sync" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="sync-title">Sync to Gemini & Backup</h2>
+        <button class="close-btn" data-close="modal-sync" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sync-section">
+          <h3>1. Export to Gemini Notebook</h3>
+          <p class="muted">Copies a formatted Markdown update ready to paste into your Tata Curvv EV notebook chat.</p>
+          <div class="btn-stack">
+            <button class="btn-primary" id="btn-copy-unsynced">Copy Unsynced Sessions (<span id="sync-unsynced-count">0</span>)</button>
+            <button class="btn-secondary" id="btn-copy-all">Copy All Sessions</button>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="chk-mark-synced" checked />
+            <span>Mark copied sessions as synced</span>
+          </label>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="sync-section">
+          <h3>2. Local JSON Backup / Restore</h3>
+          <p class="muted">Save a full backup file to iCloud Drive / Files, or restore on a new phone.</p>
+          <div class="btn-stack">
+            <button class="btn-secondary" id="btn-download-json">Download Backup (.json)</button>
+            <label class="btn-secondary file-btn">
+              Restore from JSON Backup
+              <input type="file" id="input-restore-json" accept="application/json,.json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings -->
+  <div class="modal-backdrop hidden" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button class="close-btn" data-close="modal-settings" aria-label="Close">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body">
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="set-baseline">Home Baseline (units/mo)</label>
+            <input type="number" id="set-baseline" inputmode="numeric" min="0" max="500" required />
+          </div>
+          <div class="field">
+            <label for="set-reset-day">Billing Reset Day (1–28)</label>
+            <input type="number" id="set-reset-day" inputmode="numeric" min="1" max="28" required />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="set-overhead">AC Overhead (%)</label>
+            <input type="number" id="set-overhead" inputmode="decimal" step="1" min="0" max="30" required />
+          </div>
+          <div class="field">
+            <label for="set-pack">Pack Capacity (kWh)</label>
+            <input type="number" id="set-pack" inputmode="decimal" step="0.5" min="20" max="100" required />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="set-rate-under">Home Rate ≤200u (₹/u)</label>
+            <input type="number" id="set-rate-under" inputmode="decimal" step="0.1" required />
+          </div>
+          <div class="field">
+            <label for="set-rate-over">Home Rate >200u (₹/u)</label>
+            <input type="number" id="set-rate-over" inputmode="decimal" step="0.1" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary full-width">Save Settings</button>
+
+        <hr class="divider" />
+
+        <div class="danger-zone">
+          <p class="muted">Reset local storage back to the 2 pre-seeded sessions and default settings.</p>
+          <button type="button" class="btn-danger full-width" id="btn-reset-data">Reset to Pre-Seeded Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "Curvv.ev Daily Driver",
+  "short_name": "Curvv.ev",
+  "description": "Offline-first EV daily driver, charge logger, 4:1 warranty tracker, and manual pocket reference for Tata Curvv.ev Empowered X 55.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0F14",
+  "theme_color": "#0B0F14",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
