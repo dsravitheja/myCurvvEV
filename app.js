@@ -690,8 +690,7 @@
       const kwhStr = `${Number(s.kwh).toFixed(2)} kWh${s.isEstimatedKwh ? ' (est.)' : ''}`;
       const tripStr = s.tripWhKm ? `${s.tripWhKm} Wh/km` : '—';
       return `| ${s.date} | ${s.chargerLabel || chargerTypeLabel(s.chargerType)} | ${s.startSoc}% → ${s.endSoc}% | ${kwhStr} | ${formatDuration(s.durationMin)} | ₹${Math.round(s.costInr || 0)} | ${s.odoKm} km | ${dist} | ${tripStr} | ${s.notes || '—'} |`;
-    }).join('
-');
+    }).join('\n');
 
     const base = Number(state.settings.homeBaselineUnits) || 90;
     const cycleTotal = base + m.homeEvUnitsThisCycle;
@@ -708,8 +707,7 @@
       `- **4:1 Warranty Counter:** ${m.consecutiveNonFullAc} / 4 (Last 100% AC reset: ${m.lastResetDate || 'None'})`,
       `- **TGSPDCL Cycle (${m.cycleLabel}):** ${base} base + ${m.homeEvUnitsThisCycle.toFixed(1)} EV = **${cycleTotal.toFixed(1)} / 200 units**`,
       `- **Cumulative Totals:** ${m.asc.length} sessions | ${m.totalKwh.toFixed(2)} kWh | ₹${Math.round(m.totalSpend)} (₹${m.blendedTariff.toFixed(2)}/kWh blended)`
-    ].join('
-');
+    ].join('\n');
   }
 
   async function copyMarkdown(onlyUnsynced) {
