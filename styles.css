@@ -767,3 +767,14 @@ input[type="range"] {
   box-shadow: 0 8px 24px rgba(0,0,0,0.5);
   white-space: nowrap;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  opacity: 0;
+}
+.file-btn { position: relative; }

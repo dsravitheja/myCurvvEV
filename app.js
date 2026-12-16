@@ -113,6 +113,10 @@
     }
   ];
 
+  function cloneDefaults() {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+
   let state = loadState();
   let formChargerType = 'home_3kw';
   let formIsEstimated = true;
@@ -132,7 +136,7 @@
     } catch (e) {
       console.error('State load error:', e);
     }
-    const fresh = structuredClone(DEFAULT_DATA);
+    const fresh = cloneDefaults();
     // Write directly: `state` is still in its temporal dead zone here,
     // so calling saveState() (which assigns `state`) would throw.
     try {
@@ -145,10 +149,30 @@
 
   function saveState(next = state) {
     state = next;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error('State save error:', e);
+      showToast('Could not save — storage unavailable');
+    }
   }
 
   // --- Helpers ---
+  // YYYY-MM-DD in the phone's local time zone. toISOString() is UTC, which in
+  // IST gives yesterday's date before 05:30 and shifts billing-cycle starts.
+  function localDateStr(d = new Date()) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
   function sortedSessionsAsc() {
     return [...state.sessions].sort((a, b) => {
       if (a.date !== b.date) return a.date.localeCompare(b.date);
@@ -207,7 +231,7 @@
     if (now.getDate() < resetDay) {
       cycleStart = new Date(now.getFullYear(), now.getMonth() - 1, resetDay);
     }
-    const cycleStartStr = cycleStart.toISOString().slice(0, 10);
+    const cycleStartStr = localDateStr(cycleStart);
     const cycleLabel = cycleStart.toLocaleString('en-IN', { month: 'short', year: '2-digit' });
 
     const homeEvUnitsThisCycle = asc
@@ -386,8 +410,8 @@
       body.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <div>
-            <strong>${s.chargerLabel || chargerTypeLabel(s.chargerType)}</strong>
-            <div class="muted" style="font-size:12px">${s.date} • ODO ${s.odoKm} km</div>
+            <strong>${esc(s.chargerLabel || chargerTypeLabel(s.chargerType))}</strong>
+            <div class="muted" style="font-size:12px">${esc(s.date)} • ODO ${esc(s.odoKm)} km</div>
           </div>
           <div style="text-align:right" class="tabular">
             <strong class="cyan">${s.startSoc}% → ${s.endSoc}%</strong>
@@ -421,9 +445,9 @@
       const prev = idx > 0 ? m.asc[idx - 1] : null;
       const distStr = prev && s.odoKm > prev.odoKm ? `+${(s.odoKm - prev.odoKm).toFixed(1)} km` : 'Baseline';
       return `
-        <article class="log-card" data-edit-id="${s.id}">
+        <article class="log-card" data-edit-id="${esc(s.id)}">
           <div class="log-top">
-            <span class="log-date">${s.date} <span class="muted">• ${s.chargerLabel || chargerTypeLabel(s.chargerType)}</span></span>
+            <span class="log-date">${esc(s.date)} <span class="muted">• ${esc(s.chargerLabel || chargerTypeLabel(s.chargerType))}</span></span>
             <span class="tag ${chargerTagClass(s.chargerType)}">${s.chargerType === 'dc_fast' ? 'DC' : 'AC'}</span>
           </div>
           <div class="log-stats tabular">
@@ -601,7 +625,7 @@
     } else {
       document.getElementById('logger-title').textContent = 'Log Charge Session';
       document.getElementById('form-id').value = '';
-      document.getElementById('form-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('form-date').value = localDateStr();
       document.getElementById('form-odo').placeholder = m.latestSession ? `Prev: ${m.latestSession.odoKm} km` : 'e.g. 520.0';
       document.getElementById('form-end-soc').value = 100;
       setFormChargerType('home_3kw', true);
@@ -702,7 +726,7 @@
     const cycleTotal = base + m.homeEvUnitsThisCycle;
 
     return [
-      `### Curvv.ev Charging Log Sync (${new Date().toISOString().slice(0, 10)})`,
+      `### Curvv.ev Charging Log Sync (${localDateStr()})`,
       `Please update my **Charging Log: Curvv.ev Empowered X 55** note with these sessions:`,
       ``,
       `| Date | Charger | SoC | Energy | Duration | Cost | ODO | Interval | Trip Wh/km | Notes |`,
@@ -746,9 +770,11 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `curvv-ev-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `curvv-ev-backup-${localDateStr()}.json`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
     showToast('JSON backup downloaded');
   }
 
@@ -971,7 +997,7 @@
 
     document.getElementById('btn-reset-data').addEventListener('click', () => {
       if (confirm('Reset all logs and settings back to the 2 pre-seeded sessions?')) {
-        saveState(structuredClone(DEFAULT_DATA));
+        saveState(cloneDefaults());
         renderAll();
         document.getElementById('modal-settings').classList.add('hidden');
         showToast('Reset to pre-seeded data');
@@ -998,6 +1024,11 @@
 
   // --- Init ---
   wireEvents();
-  renderManual('');
-  renderAll();
+  try {
+    renderManual('');
+    renderAll();
+  } catch (e) {
+    console.error('Render error:', e);
+    showToast('Display error — try Settings → Reset if this persists');
+  }
 })();
