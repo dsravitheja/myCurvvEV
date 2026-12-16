@@ -14,7 +14,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=1.1.0" />
 </head>
 <body>
   <div id="app">
@@ -361,7 +361,7 @@
           </div>
           <div class="field">
             <label for="form-cost">Total Cost (₹)</label>
-            <input type="number" id="form-cost" inputmode="decimal" step="1" placeholder="0" required />
+            <input type="number" id="form-cost" inputmode="decimal" step="0.01" min="0" placeholder="0" required />
           </div>
         </div>
 
@@ -430,7 +430,7 @@
             <button class="btn-secondary" id="btn-download-json">Download Backup (.json)</button>
             <label class="btn-secondary file-btn">
               Restore from JSON Backup
-              <input type="file" id="input-restore-json" accept="application/json,.json" hidden />
+              <input type="file" id="input-restore-json" accept="application/json,.json" class="visually-hidden" />
             </label>
           </div>
         </div>
@@ -494,6 +494,6 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=1.1.0"></script>
 </body>
 </html>
