@@ -133,7 +133,13 @@
       console.error('State load error:', e);
     }
     const fresh = structuredClone(DEFAULT_DATA);
-    saveState(fresh);
+    // Write directly: `state` is still in its temporal dead zone here,
+    // so calling saveState() (which assigns `state`) would throw.
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    } catch (e) {
+      console.error('State save error:', e);
+    }
     return fresh;
   }
 
