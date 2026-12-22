@@ -14,7 +14,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=1.1.0" />
+  <link rel="stylesheet" href="./styles.css?v=1.2.0" />
 </head>
 <body>
   <div id="app">
@@ -193,7 +193,77 @@
           </div>
         </article>
 
-        <!-- Tool 2: Real-World Range & Limp-Mode Estimator -->
+        <!-- Tool 2: Recharge by Amount -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <span class="card-eyebrow">RECHARGE BY AMOUNT</span>
+              <h2 class="card-title">What will my ₹ get me?</h2>
+            </div>
+          </div>
+
+          <div class="pill-group" id="amt-charger-pills">
+            <button class="pill active" data-kind="ac">AC</button>
+            <button class="pill" data-kind="dc">DC Fast</button>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <label for="amt-rupees">Amount (₹)</label>
+              <input type="number" id="amt-rupees" inputmode="decimal" min="0" step="any" value="500" />
+            </div>
+            <div class="field">
+              <label for="amt-rate">Price (₹ per unit)</label>
+              <input type="number" id="amt-rate" inputmode="decimal" min="0" step="any" value="18" />
+            </div>
+          </div>
+
+          <div class="quick-target-wrap amt-quick">
+            <button class="mini-pill" data-amount="200">₹200</button>
+            <button class="mini-pill" data-amount="500">₹500</button>
+            <button class="mini-pill" data-amount="1000">₹1000</button>
+          </div>
+
+          <label class="checkbox-row amt-gst-row">
+            <input type="checkbox" id="amt-gst" />
+            Add 18% GST to this rate
+          </label>
+
+          <div class="slider-block">
+            <div class="slider-label">
+              <label for="amt-start-soc">Current SoC</label>
+              <strong class="tabular cyan" id="amt-start-val">35%</strong>
+            </div>
+            <input type="range" id="amt-start-soc" min="0" max="100" value="35" step="1" />
+          </div>
+
+          <div class="tool-results-grid">
+            <div class="result-box">
+              <span class="result-label">Battery Added</span>
+              <strong class="result-val tabular cyan" id="amt-soc-added">—</strong>
+              <span class="result-note" id="amt-soc-final"></span>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Units Billed</span>
+              <strong class="result-val tabular" id="amt-units">—</strong>
+              <span class="result-note" id="amt-batt-kwh"></span>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Range Added</span>
+              <strong class="result-val tabular emerald" id="amt-km">—</strong>
+              <span class="result-note" id="amt-km-note"></span>
+            </div>
+            <div class="result-box">
+              <span class="result-label">Est. Duration</span>
+              <strong class="result-val tabular" id="amt-duration">—</strong>
+              <span class="result-note" id="amt-duration-note"></span>
+            </div>
+          </div>
+
+          <p class="rule-preview amt-message" id="amt-message" aria-live="polite"></p>
+        </article>
+
+        <!-- Tool 3: Real-World Range & Limp-Mode Estimator -->
         <article class="card">
           <div class="card-header">
             <div>
@@ -494,6 +564,6 @@
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./app.js?v=1.1.0"></script>
+  <script src="./app.js?v=1.2.0"></script>
 </body>
 </html>

@@ -122,6 +122,7 @@
   let formIsEstimated = true;
   let calcCharger = 'home_3kw';
   let rangeProfile = 'logged';
+  let amtKind = 'ac';
 
   // --- Storage ---
   function loadState() {
@@ -477,6 +478,7 @@
   function renderTools(m) {
     document.getElementById('logged-avg-wh').textContent = `${Math.round(m.avgWhKm)} Wh/km`;
     updateChargeCalculator(m);
+    updateRechargeCalculator(m);
     updateRangeEstimator(m);
   }
 
@@ -548,6 +550,108 @@
     document.getElementById('calc-batt-kwh').textContent = `${battKwh.toFixed(1)} kWh to pack`;
     document.getElementById('calc-est-cost').textContent = `₹${Math.round(wallKwh * rate).toLocaleString('en-IN')}`;
     document.getElementById('calc-rate-note').textContent = rateNote;
+  }
+
+  // --- Recharge by Amount ---
+  // Saved in state.rechargeTool (not state.settings, which Settings replaces).
+  // Call only on init, restore and reset so it never overwrites typing.
+  function syncRechargeInputs() {
+    const saved = state.rechargeTool || {};
+    const pick = (v, fallback) => (Number.isFinite(v) && v > 0 ? v : fallback);
+    setRechargeKind(saved.kind === 'dc' ? 'dc' : 'ac');
+    document.getElementById('amt-rupees').value = pick(saved.amount, 500);
+    document.getElementById('amt-rate').value = pick(saved.rate, 18);
+    document.getElementById('amt-gst').checked = saved.gst === true;
+  }
+
+  function setRechargeKind(kind) {
+    amtKind = kind;
+    document.querySelectorAll('#amt-charger-pills .pill').forEach((x) => x.classList.toggle('active', x.dataset.kind === kind));
+  }
+
+  function saveRechargeInputs() {
+    state.rechargeTool = {
+      kind: amtKind,
+      amount: Number(document.getElementById('amt-rupees').value),
+      rate: Number(document.getElementById('amt-rate').value),
+      gst: document.getElementById('amt-gst').checked
+    };
+    saveState();
+  }
+
+  function updateRechargeCalculator(m = computeMetrics()) {
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
+    const rupees = (v) => `₹${Math.round(v).toLocaleString('en-IN')}`;
+    const pct = (v) => `${Number(v.toFixed(1))}%`;
+
+    const start = Number(document.getElementById('amt-start-soc').value);
+    const amount = Number(document.getElementById('amt-rupees').value);
+    const rate = Number(document.getElementById('amt-rate').value);
+    const gst = document.getElementById('amt-gst').checked;
+    set('amt-start-val', `${start}%`);
+
+    const isAc = amtKind === 'ac';
+    const rawOverhead = state.settings.acOverheadPct;
+    const overheadPct = rawOverhead != null && rawOverhead !== '' && Number.isFinite(Number(rawOverhead)) ? Number(rawOverhead) : 10;
+    const lossFactor = isAc ? 1 + overheadPct / 100 : 1.05;
+    const pack = Number(state.settings.packCapacityKwh) || 55;
+    const effRate = rate * (gst ? 1.18 : 1);
+    const fullCost = ((100 - start) / 100) * pack * lossFactor * effRate;
+    const message = document.getElementById('amt-message');
+
+    if (!(amount > 0 && rate > 0 && Number.isFinite(amount) && Number.isFinite(fullCost))) {
+      ['amt-soc-added', 'amt-units', 'amt-km', 'amt-duration'].forEach((id) => set(id, '—'));
+      ['amt-soc-final', 'amt-batt-kwh', 'amt-km-note', 'amt-duration-note'].forEach((id) => set(id, ''));
+      message.textContent = 'Enter an amount and a price per unit above zero.';
+      message.classList.add('warn');
+      return;
+    }
+
+    let units = amount / effRate;
+    let battKwh = units / lossFactor;
+    let addedPct = (battKwh / pack) * 100;
+    const capped = start + addedPct > 100;
+    if (capped) {
+      addedPct = 100 - start;
+      battKwh = (addedPct / 100) * pack;
+      units = battKwh * lossFactor;
+    }
+
+    const finalPct = start + addedPct;
+    // Same power, balancing and taper allowances as the Charge Planner
+    let mins = (battKwh / (isAc ? 2.8 : 28)) * 60;
+    let durationNote = isAc ? 'at 3.3 kW AC' : 'at 30 kW DC';
+    if (addedPct > 0 && isAc && finalPct >= 99.95) {
+      mins += 25;
+      durationNote += ', incl. ~25m balancing';
+    } else if (addedPct > 0 && !isAc && finalPct >= 85.05) {
+      mins += 15;
+      durationNote += ', incl. >85% taper';
+    }
+    mins = Math.round(mins);
+
+    set('amt-soc-added', `+${addedPct.toFixed(1)}%`);
+    set('amt-soc-final', `${start}% → ${pct(finalPct)}`);
+    set('amt-units', `${units.toFixed(1)} kWh`);
+    set('amt-batt-kwh', `${battKwh.toFixed(1)} kWh to pack`);
+    set('amt-km', `+${Math.round((battKwh * 1000) / m.avgWhKm)} km`);
+    set('amt-km-note', `at ${Math.round(m.avgWhKm)} Wh/km`);
+    set('amt-duration', formatDuration(mins));
+    set('amt-duration-note', durationNote);
+
+    let text;
+    if (start >= 100) {
+      text = 'Battery is already full.';
+    } else if (capped) {
+      const used = units * effRate;
+      text = `Battery fills up, using only about ${rupees(used)}, with ${rupees(amount - used)} left over.`;
+    } else {
+      text = `Full charge to 100% needs about ${rupees(fullCost)}.`;
+    }
+    text += ` Running cost about ₹${((effRate * lossFactor * m.avgWhKm) / 1000).toFixed(2)}/km.`;
+    if (gst) text += ` Rate incl. GST: ₹${effRate.toFixed(2)}/u.`;
+    message.textContent = text;
+    message.classList.toggle('warn', capped || start >= 100);
   }
 
   function updateRangeEstimator(m = computeMetrics()) {
@@ -933,6 +1037,30 @@
       });
     });
 
+    document.querySelectorAll('#amt-charger-pills .pill').forEach((p) => {
+      p.addEventListener('click', () => {
+        setRechargeKind(p.dataset.kind);
+        saveRechargeInputs();
+        updateRechargeCalculator();
+      });
+    });
+    document.querySelectorAll('.mini-pill[data-amount]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.getElementById('amt-rupees').value = b.dataset.amount;
+        saveRechargeInputs();
+        updateRechargeCalculator();
+      });
+    });
+    ['amt-rupees', 'amt-rate', 'amt-gst'].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => updateRechargeCalculator());
+      el.addEventListener('change', () => {
+        saveRechargeInputs();
+        updateRechargeCalculator();
+      });
+    });
+    document.getElementById('amt-start-soc').addEventListener('input', () => updateRechargeCalculator());
+
     document.getElementById('range-soc').addEventListener('input', () => updateRangeEstimator());
     document.querySelectorAll('#range-profile-pills .pill').forEach((p) => {
       p.addEventListener('click', () => {
@@ -966,6 +1094,7 @@
           }
           if (confirm(`Restore ${parsed.sessions.length} sessions? This replaces current local data.`)) {
             saveState(parsed);
+            syncRechargeInputs();
             renderAll();
             document.getElementById('modal-sync').classList.add('hidden');
             showToast('Backup restored!');
@@ -998,6 +1127,7 @@
     document.getElementById('btn-reset-data').addEventListener('click', () => {
       if (confirm('Reset all logs and settings back to the 2 pre-seeded sessions?')) {
         saveState(cloneDefaults());
+        syncRechargeInputs();
         renderAll();
         document.getElementById('modal-settings').classList.add('hidden');
         showToast('Reset to pre-seeded data');
@@ -1026,6 +1156,7 @@
   wireEvents();
   try {
     renderManual('');
+    syncRechargeInputs();
     renderAll();
   } catch (e) {
     console.error('Render error:', e);
