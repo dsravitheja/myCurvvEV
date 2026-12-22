@@ -386,6 +386,10 @@ input[type="range"] {
   cursor: pointer;
 }
 
+.amt-quick { margin: 8px 0 0; }
+.amt-gst-row { margin-bottom: 14px; }
+.amt-message { margin: 10px 0 0; }
+
 .tool-results-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
